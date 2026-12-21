@@ -8,6 +8,14 @@ import {
   clearDiscoveredCapabilities,
 } from '../../src/lib/chat/providerCapabilities.js'
 
+// Keep model discovery tests independent of the browser-only WXT runtime.
+vi.mock('@/lib/config/storagePort.js', () => ({
+  getStorage: async () => ({
+    modelCapabilitiesStorage: { setValue: vi.fn() },
+    geminiModelListStorage: { setValue: vi.fn() },
+  }),
+}))
+
 function jsonResponse(body, { ok = true, status = 200 } = {}) {
   return {
     ok,

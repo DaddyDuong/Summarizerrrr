@@ -8,6 +8,7 @@ import {
 import { createGoogleGenerativeAI } from '@ai-sdk/google'
 import { createOpenAI } from '@ai-sdk/openai'
 import { anthropic } from '@ai-sdk/anthropic'
+import { splitGoModel, goRequest } from './opencodeGo.js'
 import { createDeepSeek } from '@ai-sdk/deepseek'
 import { createOpenAICompatible } from '@ai-sdk/openai-compatible'
 import { createOpenRouter } from '@openrouter/ai-sdk-provider'
@@ -145,7 +146,7 @@ export function getAISDKModel(providerId, settings) {
 
     case 'opencodeGo': {
       const selected = settings.selectedOpencodeGoModel || 'deepseek-v4.1-flash:max'
-      const max = selected.startsWith('deepseek-') && selected.endsWith(':max')
+      const { id, effort } = splitGoModel(selected)
       const go = createOpenAICompatible({
         name: 'opencodeGo',
         headers: {
@@ -154,11 +155,9 @@ export function getAISDKModel(providerId, settings) {
         },
         apiKey: settings.opencodeGoApiKey,
         baseURL: 'https://opencode.ai/inference/go/openai/v1',
-        transformRequestBody: max
-          ? body => ({ ...body, thinking: { type: 'enabled' }, reasoning_effort: 'max' })
-          : undefined,
+        transformRequestBody: body => goRequest(body, id, effort),
       })
-      return go(max ? selected.slice(0, -4) : selected)
+      return go(id)
     }
 
     case 'deepseek':

@@ -1,3 +1,4 @@
+import { goOptions } from './opencodeGo.js'
 import { registerModelCapability } from '@/lib/chat/providerCapabilities.js'
 import { persistDiscoveredCapabilities } from '@/lib/chat/modelCapabilityCache.js'
 import { isNonTextGeminiModel } from '@/lib/providers/geminiFreeTier.js'
@@ -65,7 +66,10 @@ export const FALLBACK_PROVIDER_MODELS = {
     'openai/gpt-oss-20b',
     'z-ai/glm-5.2',
   ],
-  opencodeGo: ['deepseek-v4.1-flash:max', 'deepseek-v4.1-flash', 'deepseek-v4-pro'],
+  opencodeGo: [
+    ...goOptions('deepseek-v4.1-flash', ['low', 'high', 'max']),
+    ...goOptions('deepseek-v4-pro', ['high', 'max']),
+  ],
   deepseek: ['deepseek-v4-flash', 'deepseek-v4-pro'],
   gemini: [
     'gemini-3.5-flash',
@@ -215,10 +219,7 @@ function normalizeModels(providerId, body) {
   if (providerId === 'opencodeGo') {
     return body.data
       .filter(model => model?.type === 'chat' && model.api?.['chat-completions'] && model.id)
-      .flatMap(model => model.id.startsWith('deepseek-') &&
-        model.capabilities?.reasoning?.effort?.includes('max')
-        ? [model.id + ':max', model.id]
-        : [model.id])
+      .flatMap(model => goOptions(model.id, model.capabilities?.reasoning?.effort))
   }
 
   return body.data

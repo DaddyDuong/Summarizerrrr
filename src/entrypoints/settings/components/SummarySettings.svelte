@@ -187,16 +187,12 @@
     </div>
 
     <!-- Summary Reasoning Section -->
-    <div class="flex flex-col gap-2">
-      <!-- svelte-ignore a11y_label_has_associated_control -->
-      <label class="block text-text-secondary"
-        >{$t('settings.summary.reasoning.title')}</label
-      >
-      {#if settings.summarize?.provider === 'opencodeGo'}
-        <div class="setting-btn active text-center">
-          {settings.summarize.model?.endsWith(':max') ? 'Max' : 'OpenCode Go (default)'}
-        </div>
-      {:else}
+    {#if settings.summarize?.provider !== 'opencodeGo'}
+      <div class="flex flex-col gap-2">
+        <!-- svelte-ignore a11y_label_has_associated_control -->
+        <label class="block text-text-secondary"
+          >{$t('settings.summary.reasoning.title')}</label
+        >
         <div class="grid grid-cols-3 w-full gap-1">
           {#each TASK_REASONING_CHOICES as option (option.value)}
             <ButtonSet
@@ -207,8 +203,8 @@
             ></ButtonSet>
           {/each}
         </div>
-      {/if}
-    </div>
+      </div>
+    {/if}
 
     <!-- Comment Limit Section -->
     <div class="flex flex-col gap-2">

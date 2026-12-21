@@ -2,7 +2,9 @@
 
 Build this fork with `npm ci` and `npm run build`. Load `.output/chrome-mv3` as an unpacked extension in Chrome or Edge.
 
-In Settings, add **OpenCode Go** and save your [OpenCode Go API key](https://opencode.ai/docs/console/go/). Select **OpenCode Go** and **`deepseek-v4.1-flash:max`** for Summary. The local `:max` suffix enables thinking with maximum reasoning effort. Choose the plain model ID for the provider default. Discovery lists Go chat models with Chat Completions support.
+For Firefox, run `npm run zip:firefox`. In `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on** and select the Firefox ZIP in `.output`. Temporary installations last until Firefox exits.
+
+In Settings, add **OpenCode Go** and save your [OpenCode Go API key](https://opencode.ai/docs/console/go/). In Summary, choose **OpenCode Go**, select **deepseek-v4.1-flash** under Model Name, then **Max** under Variant. Options come from each model's Chat Completions capabilities. Switching models resets the variant to Default. Existing Flash Max settings remain compatible.
 
 <div align="center">
   <img width="700px" src="public/Sumarizzerrrr.png" alt="Summarizerrrr Logo"/>

@@ -1,5 +1,7 @@
 <script>
   // @ts-nocheck
+  import { splitGoModel } from '@/lib/api/opencodeGo.js'
+  import ReusableSelect from '@/components/inputs/ReusableSelect.svelte'
   import Icon from '@iconify/svelte'
   import { t } from 'svelte-i18n'
   import ReusableCombobox from '@/entrypoints/settings/components/inputs/ReusableCombobox.svelte'
@@ -35,9 +37,25 @@
     $t('settings.feature_model_picker.free_tier_badge', { default: 'Free' }),
   )
 
+  const isGo = $derived(providerId === 'opencodeGo')
+  const current = $derived(splitGoModel(selectedModel))
   const items = $derived(
-    models.map((model) => toModelItem(providerId, model, badgeLabel)),
+    models.filter(model => !isGo || !model.includes(':'))
+      .map(model => toModelItem(providerId, model, badgeLabel)),
   )
+  const variants = $derived([
+    { value: 'default', label: 'Default' },
+    ...models.filter(model => model.startsWith(current.id + ':')).map(model => {
+      const { effort } = splitGoModel(model)
+      return { value: effort, label: effort[0].toUpperCase() + effort.slice(1) }
+    }),
+  ])
+
+  function selectGoModel(id, effort = 'default') {
+    if (!id || !effort) return
+    selectedModel = effort === 'default' ? id : id + ':' + effort
+    onModelChange(selectedModel)
+  }
 
   async function loadModels() {
     const currentRequestId = ++requestId
@@ -112,15 +130,38 @@
     </div>
   </div>
 
-  <ReusableCombobox
-    {items}
-    bind:bindValue={selectedModel}
-    {placeholder}
-    id={inputId}
-    {ariaLabel}
-    {allowCustomValue}
-    onValueChangeCallback={onModelChange}
-  />
+  {#if isGo}
+    <ReusableCombobox
+      {items}
+      bindValue={current.id}
+      {placeholder}
+      id={inputId}
+      {ariaLabel}
+      onValueChangeCallback={id => selectGoModel(id, id === current.id ? current.effort : 'default')}
+    />
+    <div class="mt-1 flex items-center justify-between text-xs font-medium text-text-primary">
+      <span>Variant</span>
+      <span class="text-text-secondary">OpenCode Go</span>
+    </div>
+    {#key current.id}
+      <ReusableSelect
+        items={variants}
+        bindValue={current.effort}
+        ariaLabel="Variant"
+        onValueChangeCallback={effort => selectGoModel(current.id, effort)}
+      />
+    {/key}
+  {:else}
+    <ReusableCombobox
+      {items}
+      bind:bindValue={selectedModel}
+      {placeholder}
+      id={inputId}
+      {ariaLabel}
+      {allowCustomValue}
+      onValueChangeCallback={onModelChange}
+    />
+  {/if}
 </div>
 
 <style>
