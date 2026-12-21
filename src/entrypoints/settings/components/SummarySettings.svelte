@@ -192,16 +192,22 @@
       <label class="block text-text-secondary"
         >{$t('settings.summary.reasoning.title')}</label
       >
-      <div class="grid grid-cols-3 w-full gap-1">
-        {#each TASK_REASONING_CHOICES as option (option.value)}
-          <ButtonSet
-            title={$t(`settings.summary.reasoning.${option.value}`, { default: option.label })}
-            Description={$t(`settings.summary.reasoning.${option.value}_desc`, { default: option.description })}
-            class="setting-btn {settings.summarize?.reasoningLevel === option.value ? 'active' : ''}"
-            onclick={() => updateFeatureSettings('summarize', { reasoningLevel: option.value })}
-          ></ButtonSet>
-        {/each}
-      </div>
+      {#if settings.summarize?.provider === 'opencodeGo'}
+        <div class="setting-btn active text-center">
+          {settings.summarize.model?.endsWith(':max') ? 'Max' : 'OpenCode Go (default)'}
+        </div>
+      {:else}
+        <div class="grid grid-cols-3 w-full gap-1">
+          {#each TASK_REASONING_CHOICES as option (option.value)}
+            <ButtonSet
+              title={$t(`settings.summary.reasoning.${option.value}`, { default: option.label })}
+              Description={$t(`settings.summary.reasoning.${option.value}_desc`, { default: option.description })}
+              class="setting-btn {settings.summarize?.reasoningLevel === option.value ? 'active' : ''}"
+              onclick={() => updateFeatureSettings('summarize', { reasoningLevel: option.value })}
+            ></ButtonSet>
+          {/each}
+        </div>
+      {/if}
     </div>
 
     <!-- Comment Limit Section -->

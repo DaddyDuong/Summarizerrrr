@@ -148,6 +148,10 @@ export function getAISDKModel(providerId, settings) {
       const max = selected.startsWith('deepseek-') && selected.endsWith(':max')
       const go = createOpenAICompatible({
         name: 'opencodeGo',
+        headers: {
+          'User-Agent': 'Summarizerrrr/3.0.2',
+          'x-opencode-session': crypto.randomUUID(),
+        },
         apiKey: settings.opencodeGoApiKey,
         baseURL: 'https://opencode.ai/inference/go/openai/v1',
         transformRequestBody: max
