@@ -21,6 +21,8 @@ export const VALID_SETTING_KEYS = [
   'selectedOpenAICompatibleModel',
   'openrouterApiKey',
   'selectedOpenrouterModel',
+  'opencodeGoApiKey',
+  'selectedOpencodeGoModel',
   'deepseekApiKey',
   'deepseekBaseUrl',
   'selectedDeepseekModel',

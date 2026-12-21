@@ -17,6 +17,7 @@
     const apiKeyFields = [
       'geminiApiKey',
       'chatgptApiKey',
+      'opencodeGoApiKey',
       'deepseekApiKey',
       'groqApiKey',
       'cerebrasApiKey',

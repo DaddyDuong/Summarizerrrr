@@ -143,6 +143,20 @@ export function getAISDKModel(providerId, settings) {
       })
       return openrouter(settings.selectedOpenrouterModel || 'openrouter/free')
 
+    case 'opencodeGo': {
+      const selected = settings.selectedOpencodeGoModel || 'deepseek-v4.1-flash:max'
+      const max = selected.startsWith('deepseek-') && selected.endsWith(':max')
+      const go = createOpenAICompatible({
+        name: 'opencodeGo',
+        apiKey: settings.opencodeGoApiKey,
+        baseURL: 'https://opencode.ai/inference/go/openai/v1',
+        transformRequestBody: max
+          ? body => ({ ...body, thinking: { type: 'enabled' }, reasoning_effort: 'max' })
+          : undefined,
+      })
+      return go(max ? selected.slice(0, -4) : selected)
+    }
+
     case 'deepseek':
       // Dedicated DeepSeek provider (not the generic openai-compatible one) so
       // usage carries `prompt_cache_hit_tokens` → `cachedInputTokens`, letting
@@ -1062,6 +1076,8 @@ function getDisplayModelName(providerId, settings) {
       return settings.selectedGroqModel || 'llama-3.3-70b-versatile'
     case 'openrouter':
       return settings.selectedOpenrouterModel || 'openrouter/free'
+    case 'opencodeGo':
+      return settings.selectedOpencodeGoModel || 'deepseek-v4.1-flash:max'
     case 'deepseek':
       return settings.selectedDeepseekModel || 'deepseek-v4-flash'
     case 'ollama':

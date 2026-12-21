@@ -36,6 +36,8 @@ const DEFAULT_SETTINGS = {
   selectedOpenAICompatibleModel: '',
   openrouterApiKey: '',
   selectedOpenrouterModel: 'openrouter/free',
+  opencodeGoApiKey: '',
+  selectedOpencodeGoModel: 'deepseek-v4.1-flash:max',
   deepseekApiKey: '',
   deepseekBaseUrl: 'https://api.deepseek.com/',
   selectedDeepseekModel: 'deepseek-v4-flash',

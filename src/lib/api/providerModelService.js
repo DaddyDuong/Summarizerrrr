@@ -21,6 +21,10 @@ export const PROVIDER_CONFIG = {
     publicUrl: 'https://api.cerebras.ai/public/v1/models',
     requiresApiKey: false,
   },
+  opencodeGo: {
+    url: 'https://opencode.ai/inference/go/v1/models',
+    requiresApiKey: false,
+  },
   deepseek: {
     url: 'https://api.deepseek.com/models',
     requiresApiKey: true,
@@ -61,6 +65,7 @@ export const FALLBACK_PROVIDER_MODELS = {
     'openai/gpt-oss-20b',
     'z-ai/glm-5.2',
   ],
+  opencodeGo: ['deepseek-v4.1-flash:max', 'deepseek-v4.1-flash', 'deepseek-v4-pro'],
   deepseek: ['deepseek-v4-flash', 'deepseek-v4-pro'],
   gemini: [
     'gemini-3.5-flash',
@@ -205,6 +210,15 @@ function normalizeModels(providerId, body) {
 
   if (!Array.isArray(body?.data)) {
     throw new Error("Invalid API response: missing 'data' array")
+  }
+
+  if (providerId === 'opencodeGo') {
+    return body.data
+      .filter(model => model?.type === 'chat' && model.api?.['chat-completions'] && model.id)
+      .flatMap(model => model.id.startsWith('deepseek-') &&
+        model.capabilities?.reasoning?.effort?.includes('max')
+        ? [model.id + ':max', model.id]
+        : [model.id])
   }
 
   return body.data

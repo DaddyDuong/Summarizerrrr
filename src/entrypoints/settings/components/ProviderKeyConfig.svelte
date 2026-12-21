@@ -123,6 +123,8 @@
             onSave={saveApiKey}
             linkHref={entry.id === 'gemini'
               ? 'https://aistudio.google.com/app/apikey'
+              : entry.id === 'opencodeGo'
+                ? 'https://opencode.ai/auth'
               : entry.id === 'chatgpt'
                 ? 'https://platform.openai.com/api-keys'
                 : entry.id === 'openrouter'

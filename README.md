@@ -1,3 +1,9 @@
+## OpenCode Go fork
+
+Build this fork with `npm ci` and `npm run build`. Load `.output/chrome-mv3` as an unpacked extension in Chrome or Edge.
+
+In Settings, add **OpenCode Go** and save your [OpenCode Go API key](https://opencode.ai/docs/console/go/). Select **OpenCode Go** and **`deepseek-v4.1-flash:max`** for Summary. The local `:max` suffix enables thinking with maximum reasoning effort. Choose the plain model ID for the provider default. Discovery lists Go chat models with Chat Completions support.
+
 <div align="center">
   <img width="700px" src="public/Sumarizzerrrr.png" alt="Summarizerrrr Logo"/>
  <br/>
