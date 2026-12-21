@@ -1,0 +1,57 @@
+name: Firefox Unlisted
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Submit to Mozilla for unlisted signing and publish XPI on GitHub Releases
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: firefox-unlisted
+  cancel-in-progress: false
+jobs:
+  firefox:
+    if: github.repository == 'DaddyDuong/Summarizerrrr' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm test
+      - name: Build and validate
+        run: |
+          npm run build:firefox
+          echo "VERSION=$(node build/firefox-release.mjs "$GITHUB_RUN_NUMBER")" >> "$GITHUB_ENV"
+          npx --yes web-ext@10.10.0 lint --self-hosted --source-dir .output/firefox-mv2
+          git archive --format=zip --output=source.zip HEAD
+          echo "Build number: $GITHUB_RUN_NUMBER. See FIREFOX.md." > BUILD-NUMBER.txt
+          zip source.zip BUILD-NUMBER.txt
+      - name: Sign on AMO
+        if: inputs.publish
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          : "${WEB_EXT_API_KEY:?Missing AMO_JWT_ISSUER}"
+          : "${WEB_EXT_API_SECRET:?Missing AMO_JWT_SECRET}"
+          npx --yes web-ext@10.10.0 sign --channel unlisted --source-dir .output/firefox-mv2 --artifacts-dir signed --upload-source-code source.zip --approval-timeout 1200000
+          mv signed/*.xpi Summarizerrrr-Go.xpi
+          unzip -tq Summarizerrrr-Go.xpi
+          unzip -Z1 Summarizerrrr-Go.xpi | grep -i '^META-INF/.*\.rsa$'
+          node build/firefox-release.mjs "$GITHUB_RUN_NUMBER" Summarizerrrr-Go.xpi
+      - name: Publish signed update
+        if: inputs.publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "firefox-$VERSION" Summarizerrrr-Go.xpi updates.json --target "$GITHUB_SHA" --title "Summarizerrrr Go $VERSION" --generate-notes --latest
